@@ -1,4 +1,4 @@
-# ALIR Steroid Study — Analysis Pipeline
+# ALIR Steroid Study Analysis Pipeline
 
 **Exploring the role of timing of steroid use on clinical outcomes in
 critically ill patients: Pre-Study Enrollment vs No Steroid, and
