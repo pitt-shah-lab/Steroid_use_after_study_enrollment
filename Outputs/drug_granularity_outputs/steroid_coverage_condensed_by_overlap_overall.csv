@@ -1,9 +1,0 @@
-Overlap_Category,N_Total,N_Has_Any,N_Has_Name,N_Has_Dosage,N_Has_Duration,N_Has_Detailed_Record
-Pneumonia only,125,15,15,15,15,15
-ARDS only,47,14,14,14,14,14
-Sepsis only,72,25,25,25,25,25
-Pneumonia+ARDS,79,19,19,19,19,19
-Pneumonia+Sepsis,81,14,14,14,14,14
-ARDS+Sepsis,22,10,10,10,10,10
-All three,152,29,29,29,29,29
-All Patients,578,126,126,126,126,126

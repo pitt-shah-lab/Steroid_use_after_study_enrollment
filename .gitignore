@@ -2,17 +2,17 @@
 .DS_Store
 __pycache__/
 
-# Data
-Data/
+# Data files (wherever they are)
 *.dat
 *.csv
 *.xlsx
 *.xls
 *.rds
 *.RData
+*.docx
 
-# Include Outputs and Literature (force include)
-!Outputs/
-!Outputs/**
-!Relevant_Literature/
-!Relevant_Literature/**
+
+# Data folder specifically
+Data/
+Outputs/
+Relevant_literature
