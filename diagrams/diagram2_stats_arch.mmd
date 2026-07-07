@@ -1,0 +1,117 @@
+flowchart TD
+
+    %% ── ENTRY POINT ─────────────────────────────────────────────────────────
+    BEFORE["any_before\nrun_before_other_analysis.py"]
+    AFTER["any_after\nrun_after_analysis.py"]
+
+    BEFORE --> DATA
+    AFTER --> DATA
+
+    DATA["data_loader.load_analysis_data\nexposure_definition = any_before OR any_after\nReturns one clean dataframe\n0=No Steroid, 1=Exposed, NaN=excluded\nManual override SubjectID 5382 applied and logged"]
+
+    DATA --> DROP["df.dropna subset=exposure\nany_after: drops 25 Before_Only\nany_before: drops 116 After_Only"]
+
+    DROP --> CSV_CLEAR["Clear all output CSVs\netable2 through etable6\nClean slate for this run"]
+
+    CSV_CLEAR --> CHAR["Patient characteristics\nbuild_table1_rows\nContinuous: median Q1 Q3 + MWU p\nBinary: n pct + chi-square p\nWritten to etable2_characteristics.csv immediately"]
+
+    CSV_CLEAR --> LOOP["For each disease cohort\nPneumonia / ARDS / Sepsis+Vasopressor\ncdf = df where cohort_col == 1"]
+
+    %% ── BINARY OUTCOMES ─────────────────────────────────────────────────────
+    LOOP --> CHI["Chi-square\nrun_chi_square_multi\nICU, 30d, 60d, 90d, 180d mortality\nAuto-fallback to Fishers exact if min expected cell < 5\nWritten to etable6_chi_square.csv immediately"]
+
+    %% ── CONTINUOUS OUTCOMES ─────────────────────────────────────────────────
+    LOOP --> NORM["Normality check first\nrun_continuous_comparison_multi\nVFD, ICU LOS, Vent duration\nShapiro-Wilk on each group, sampled to N=5000"]
+
+    NORM --> NORMFLAG{"Both groups\nnormal?\nShapiro p > 0.05"}
+    NORMFLAG -- Yes --> TTEST["Independent t-test\nWelchs unequal variance"]
+    NORMFLAG -- No --> MWU["Mann-Whitney U\ntwo-sided"]
+    TTEST --> CONTOUT["Continuous result stored\np-value, median IQR, test type\nWritten to etable5_continuous_outcomes.csv immediately"]
+    MWU --> CONTOUT
+
+    CONTOUT --> BOX["Boxplot saved\nplot_group_comparison\nMedian IQR labeled\np-value annotated\nfigures/box_cohort_outcome.png"]
+
+    %% ── LOGISTIC REGRESSION ─────────────────────────────────────────────────
+    LOOP --> LOGREG_U["Logistic regression unadjusted\nrun_logistic_regression_multi\n5 mortality outcomes\nOR, 95% CI, p-value"]
+
+    LOGREG_U --> EPV1{"EPV >= 10?"}
+    EPV1 -- No --> EPV1W["Flagged hypothesis-generating only\ndagger in publication table"]
+    EPV1 -- Yes --> LR_STORE
+    EPV1W --> LR_STORE
+
+    LOOP --> LOGREG_A["Logistic regression adjusted\nCovariates: sex_female, Age, BMI\nHistDiabetes, HistCOPD\nOR, 95% CI, p-value"]
+
+    LOGREG_A --> EPV2{"EPV >= 10?"}
+    EPV2 -- No --> EPV2W["Flagged hypothesis-generating only"]
+    EPV2 -- Yes --> LR_STORE
+    EPV2W --> LR_STORE
+
+    LR_STORE["Logistic result stored\nlogistic_result_to_row\nWritten to etable3_logistic_results.csv immediately"]
+
+    %% ── SURVIVAL ANALYSIS ────────────────────────────────────────────────────
+    LOOP --> KM["Kaplan-Meier plotted first\nrun_km_comparison\n90-day survival\nLog-rank p-value\n95% CI band if N >= 30 per group\nfigures/km_cohort.png saved"]
+
+    KM --> KMCROSS{"KM curves\ncross?"}
+    KMCROSS -- Yes --> KMWARN["Curves cross\nPH assumption likely violated\nNote logged before Cox"]
+    KMCROSS -- No --> COX_U
+    KMWARN --> COX_U
+
+    COX_U["Cox PH unadjusted\nrun_cox_regression\n90-day survival\nHR, 95% CI, p-value"]
+
+    COX_U --> EPHV1{"EPV >= 10?"}
+    EPHV1 -- No --> CEPVW["Flagged hypothesis-generating only"]
+    EPHV1 -- Yes --> COX_U_PH
+    CEPVW --> COX_U_PH
+
+    COX_U_PH{"PH assumption\nheld?\nSchoenfeld test"}
+    COX_U_PH -- No --> PHWARN["PH assumption violated\nWarning logged\nHR still reported\nconsider stratification"]
+    COX_U_PH -- Yes --> COX_STORE
+    PHWARN --> COX_STORE
+
+    LOOP --> COX_A["Cox PH adjusted\nCovariates: sex_female, Age, BMI\nHistDiabetes, HistCOPD\nHR, 95% CI, p-value"]
+
+    COX_A --> COX_A_PH{"PH assumption\nheld?\nSchoenfeld test"}
+    COX_A_PH -- No --> PHWARN
+    COX_A_PH -- Yes --> COX_STORE
+
+    COX_STORE["Cox result stored\ncox_result_to_row\nph_assumption_held and ph_test_p included\nWritten to etable4_cox_results.csv immediately"]
+
+    %% ── STEP 3: WORD TABLES ──────────────────────────────────────────────────
+    LR_STORE --> STEP3["STEP 3: Build Word tables from CSVs\nAll cohorts done — safe to build"]
+    COX_STORE --> STEP3
+    CONTOUT --> STEP3
+    CHI --> STEP3
+    CHAR --> STEP3
+
+    STEP3 --> TAB2["etable2_characteristics.docx\nbuild_characteristics_table\nPatient characteristics per cohort"]
+    STEP3 --> TAB3["etable3_logistic_results.docx\nbuild_regression_table OR\nAll cohorts, all outcomes"]
+    STEP3 --> TAB4["etable4_cox_results.docx\nbuild_regression_table HR\nAll cohorts, 90d survival"]
+    STEP3 --> TAB5["etable5_continuous_outcomes.docx\nbuild_continuous_table\nVFD, ICU LOS, Vent duration"]
+    STEP3 --> TAB6["etable6_chi_square.docx\nbuild_chi_square_table\nBinary mortality outcomes"]
+
+    %% ── STEP 4: FOREST PLOTS ─────────────────────────────────────────────────
+    STEP3 --> FOREST["STEP 4: Forest plots\nplot_forest\nOR forest: forest_logistic_or.png\nHR forest: forest_cox_hr.png\nAll cohorts, unadj+adj, EPV flags"]
+
+    %% ── END OF RUN MANIFEST ──────────────────────────────────────────────────
+    FOREST --> MANIFEST["End of run manifest\nPrints all CSV row counts\nLists all PNG files written\nLists all Word files written\nReport: analysis_report_TIMESTAMP.txt"]
+
+    %% ── STYLING ──────────────────────────────────────────────────────────────
+    classDef entry      fill:#fce4ec,stroke:#e91e63,color:#880e4f
+    classDef setup      fill:#e8eaf6,stroke:#3f51b5,color:#1a237e
+    classDef binary     fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    classDef continuous fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+    classDef survival   fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef output     fill:#fef9c3,stroke:#d97706,color:#78350f
+    classDef warning    fill:#fce4e4,stroke:#c00,color:#7a0000
+    classDef decision   fill:#f3f4f6,stroke:#6b7280,color:#111
+    classDef note       fill:#fff9db,stroke:#e6ac00,color:#5c4000
+
+    class BEFORE,AFTER entry
+    class DATA,DROP,CSV_CLEAR,LOOP,CHAR setup
+    class CHI,LOGREG_U,LOGREG_A,LR_STORE binary
+    class NORM,TTEST,MWU,CONTOUT,BOX continuous
+    class KM,COX_U,COX_A,COX_STORE survival
+    class STEP3,TAB2,TAB3,TAB4,TAB5,TAB6,FOREST,MANIFEST output
+    class EPV1W,EPV2W,PHWARN,CEPVW warning
+    class KMWARN note
+    class NORMFLAG,EPV1,EPV2,EPHV1,COX_U_PH,COX_A_PH,KMCROSS decision

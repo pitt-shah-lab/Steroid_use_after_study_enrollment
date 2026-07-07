@@ -1,0 +1,64 @@
+flowchart TD
+
+    TREPAR["TREPAR Registry\n896 unique patients"]
+
+    TREPAR --> SD1["StudyDay == 1 per patient\n896 patients"]
+
+    SD1 --> COHORT["Filter: Pneumonia OR ARDS OR Sepsis+Vasopressor\n318 excluded — not in any cohort"]
+
+    COHORT --> OV["578 eligible patients\nAll three cohorts: 152\nPneumonia only: 125\nPneumonia + Sepsis: 81\nPneumonia + ARDS: 79\nSepsis only: 72\nARDS only: 47\nARDS + Sepsis: 22"]
+
+    SRC1["Charge Data\n459 patients"]
+    SRC2["Presample GC\n135 patients"]
+    SRC3["Manual Records\n138 patients"]
+    SRC4["ALIR Dataset\n157 patients"]
+    SRC5["Hamam HA Review\n30 patients"]
+
+    SRC1 --> CLASS
+    SRC2 --> CLASS
+    SRC3 --> CLASS
+    SRC4 --> CLASS
+    SRC5 --> CLASS
+    OV --> CLASS
+
+    CLASS["Steroid group classification\n578 eligible patients\nManual override: SubjectID 5382"]
+
+    CLASS --> G_BOTH["Both_Pre_And_Post (44.6%)\nN = 258"]
+    CLASS --> G_NONE["No_Steroid (31.0%)\nN = 179"]
+    CLASS --> G_AFTER["After_Only (20.1%)\nN = 116"]
+    CLASS --> G_BEFORE["Before_Only (4.3%)\nN = 25"]
+
+    MATHCHECK["258 + 179 + 116 + 25 = 578 ✓"]
+    G_BOTH --> MATHCHECK
+    G_NONE --> MATHCHECK
+    G_AFTER --> MATHCHECK
+    G_BEFORE --> MATHCHECK
+
+    MASTER["Master Steroids File\n164 unique patients"]
+    HAMAM["Hamam HA Review\n30 unique patients"]
+    CHARGE_DETAIL["Charge Data\n459 unique patients"]
+
+    MASTER --> ROLLUP
+    HAMAM --> ROLLUP
+    CHARGE_DETAIL --> ROLLUP
+
+    ROLLUP["Drug-level rollup\nsteroid_patient_rollup.csv"]
+
+    ROLLUP --> HASDRUG["Patients with drug-level detail\n175 patients"]
+    ROLLUP --> NODRUG["Patients without drug-level detail\n403 patients"]
+
+    classDef trepar   fill:#e8eaf6,stroke:#3f51b5,color:#1a237e
+    classDef source   fill:#fce4ec,stroke:#e91e63,color:#880e4f
+    classDef classify fill:#f3e5f5,stroke:#9c27b0,color:#4a148c
+    classDef groups   fill:#e8e8e8,stroke:#555,color:#111,font-weight:bold
+    classDef math     fill:#e8f5e9,stroke:#4caf50,color:#1b5e20
+    classDef drug     fill:#fff9c4,stroke:#f9a825,color:#e65100
+    classDef nodrug   fill:#fce4e4,stroke:#c00,color:#7a0000
+
+    class TREPAR,SD1,COHORT,OV trepar
+    class SRC1,SRC2,SRC3,SRC4,SRC5 source
+    class CLASS classify
+    class G_BOTH,G_NONE,G_AFTER,G_BEFORE groups
+    class MATHCHECK math
+    class MASTER,HAMAM,CHARGE_DETAIL,ROLLUP,HASDRUG drug
+    class NODRUG nodrug

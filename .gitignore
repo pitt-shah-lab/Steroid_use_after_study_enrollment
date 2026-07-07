@@ -1,0 +1,18 @@
+# System
+.DS_Store
+__pycache__/
+
+# Data
+Data/
+*.dat
+*.csv
+*.xlsx
+*.xls
+*.rds
+*.RData
+
+# Include Outputs and Literature (force include)
+!Outputs/
+!Outputs/**
+!Relevant_Literature/
+!Relevant_Literature/**

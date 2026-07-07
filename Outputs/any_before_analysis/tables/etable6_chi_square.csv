@@ -1,0 +1,16 @@
+Cohort,Outcome,test_used,n_exposed,n_comparator,events_exposed,events_comparator,pct_exposed,pct_comparator,p_value,min_expected_cell
+Pneumonia,ICU mortality,chi-square,236,123,75,29,31.78,23.58,0.132739,35.63
+Pneumonia,30 day mortality,chi-square,236,123,70,32,29.66,26.02,0.546235,34.95
+Pneumonia,60 day mortality,chi-square,236,123,84,40,35.59,32.52,0.642525,42.48
+Pneumonia,90 day mortality,chi-square,236,123,86,39,36.44,31.71,0.437327,42.83
+Pneumonia,180 day mortality,chi-square,236,123,92,43,38.98,34.96,0.527285,46.25
+ARDS,ICU mortality,chi-square,157,79,62,16,39.49,20.25,0.004831,26.11
+ARDS,30 day mortality,chi-square,157,79,58,17,36.94,21.52,0.024242,25.11
+ARDS,60 day mortality,chi-square,157,79,68,23,43.31,29.11,0.048496,30.46
+ARDS,90 day mortality,chi-square,157,79,68,23,43.31,29.11,0.048496,30.46
+ARDS,180 day mortality,chi-square,157,79,72,26,45.86,32.91,0.077565,32.81
+Sepsis+Vasopressor,ICU mortality,chi-square,153,97,57,24,37.25,24.74,0.054691,31.43
+Sepsis+Vasopressor,30 day mortality,chi-square,153,97,59,30,38.56,30.93,0.274426,34.53
+Sepsis+Vasopressor,60 day mortality,chi-square,153,97,68,35,44.44,36.08,0.239143,39.96
+Sepsis+Vasopressor,90 day mortality,chi-square,153,97,69,36,45.1,37.11,0.264861,40.74
+Sepsis+Vasopressor,180 day mortality,chi-square,153,97,74,37,48.37,38.14,0.145812,43.07

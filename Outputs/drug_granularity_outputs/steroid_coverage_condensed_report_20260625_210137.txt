@@ -1,0 +1,188 @@
+Script  : 7_steroid_coverage_charts_condensed.py
+Run time: 2026-06-25 21:01:37
+
+
+======================================================================
+  STEP 1 — Load analysis-ready dataset
+======================================================================
+
+  Loaded: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_prior_to_study_start/Outputs/analysis_outputs/analysis_ready_dataset.csv
+  Shape : 578 rows x 331 cols
+
+  Total rows in analysis_ready_dataset.csv : 578
+  Eligible patients (any disease cohort)    : 578
+
+  steroid_group distribution (eligible only):
+steroid_group
+Both_Pre_And_Post    258
+No_Steroid           179
+After_Only           116
+Before_Only           25
+
+  Derived 'Any_After' group (After_Only + Both_Pre_And_Post combined): 374 patients. This OVERLAPS with the After_Only and Both_Pre_And_Post charts by design.
+
+======================================================================
+  STEP 2 — Build mutually exclusive cohort-overlap categories
+======================================================================
+
+  Overlap category distribution (mutually exclusive, all 578 eligible patients should sum to this total):
+Overlap_Category
+Pneumonia only      125
+ARDS only            47
+Sepsis only          72
+Pneumonia+ARDS       79
+Pneumonia+Sepsis     81
+ARDS+Sepsis          22
+All three           152
+
+======================================================================
+  STEP 3 — Load steroid events (long) and rollup (per-patient)
+======================================================================
+
+  Loaded events : /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_prior_to_study_start/Outputs/analysis_outputs/steroid_events_merged_long.csv  (1703 rows)
+  Patients with >=1 non-null Dosage_Raw event: 175
+
+  Loaded rollup : /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_prior_to_study_start/Outputs/analysis_outputs/steroid_patient_rollup.csv  (194 rows)
+  Patients with non-null Drug_Class_Groups_Used (has name): 175
+  Patients with non-null Duration_TotalSpanDays (has duration): 175
+  Patients with Has_Any_Steroid_Event = True: 175
+
+  Of 175 patients with Has_Any_Steroid_Event=True:
+    Have Name AND Dosage AND Duration (all 3) : 175
+    Have Name but NOT Dosage                   : 0
+    Have Name but NOT Duration                 : 0
+    --> Name/Dosage/Duration are PERFECTLY correlated in your data: every patient with any record has all three. This is a property of your source files (a row only exists if it has a name+dose+date), not a script artifact.
+    --> This script collapses Has Any/Name/Dosage/Duration into a SINGLE 'Has Detailed Steroid Record' bar based on this check. The check above ran fresh on THIS run's data.
+
+======================================================================
+  STEP 4 — Build coverage table for charting
+======================================================================
+
+  Coverage table (40 rows = 5 timing groups x 7 overlap categories + 1 'All Patients' reference row each):
+     Timing_Group Overlap_Category  N_Total  N_Has_Any  N_Has_Name  N_Has_Dosage  N_Has_Duration  N_Has_Detailed_Record
+      Before_Only   Pneumonia only        5          2           2             2               2                      2
+      Before_Only        ARDS only        6          4           4             4               4                      4
+      Before_Only      Sepsis only        1          1           1             1               1                      1
+      Before_Only   Pneumonia+ARDS        4          3           3             3               3                      3
+      Before_Only Pneumonia+Sepsis        4          2           2             2               2                      2
+      Before_Only      ARDS+Sepsis        1          1           1             1               1                      1
+      Before_Only        All three        4          2           2             2               2                      2
+      Before_Only     All Patients      578        126         126           126             126                    126
+Both_Pre_And_Post   Pneumonia only       71         10          10            10              10                     10
+Both_Pre_And_Post        ARDS only       11          6           6             6               6                      6
+Both_Pre_And_Post      Sepsis only       17         13          13            13              13                     13
+Both_Pre_And_Post   Pneumonia+ARDS       33          5           5             5               5                      5
+Both_Pre_And_Post Pneumonia+Sepsis       28          9           9             9               9                      9
+Both_Pre_And_Post      ARDS+Sepsis       11          6           6             6               6                      6
+Both_Pre_And_Post        All three       87         17          17            17              17                     17
+Both_Pre_And_Post     All Patients      578        126         126           126             126                    126
+       After_Only   Pneumonia only       12          3           3             3               3                      3
+       After_Only        ARDS only       11          4           4             4               4                      4
+       After_Only      Sepsis only       21         10          10            10              10                     10
+       After_Only   Pneumonia+ARDS       16         11          11            11              11                     11
+       After_Only Pneumonia+Sepsis       19          3           3             3               3                      3
+       After_Only      ARDS+Sepsis        6          3           3             3               3                      3
+       After_Only        All three       31         10          10            10              10                     10
+       After_Only     All Patients      578        126         126           126             126                    126
+       No_Steroid   Pneumonia only       37          0           0             0               0                      0
+       No_Steroid        ARDS only       19          0           0             0               0                      0
+       No_Steroid      Sepsis only       33          1           1             1               1                      1
+       No_Steroid   Pneumonia+ARDS       26          0           0             0               0                      0
+       No_Steroid Pneumonia+Sepsis       30          0           0             0               0                      0
+       No_Steroid      ARDS+Sepsis        4          0           0             0               0                      0
+       No_Steroid        All three       30          0           0             0               0                      0
+       No_Steroid     All Patients      578        126         126           126             126                    126
+        Any_After   Pneumonia only       83         13          13            13              13                     13
+        Any_After        ARDS only       22         10          10            10              10                     10
+        Any_After      Sepsis only       38         23          23            23              23                     23
+        Any_After   Pneumonia+ARDS       49         16          16            16              16                     16
+        Any_After Pneumonia+Sepsis       47         12          12            12              12                     12
+        Any_After      ARDS+Sepsis       17          9           9             9               9                      9
+        Any_After        All three      118         27          27            27              27                     27
+        Any_After     All Patients      578        126         126           126             126                    126
+
+  SUM CHECK — do the 7 cohort-region bars on each chart add up to that timing group's own total (shown as a separate check from the 'All Patients' reference bar, which is a different denominator by design)?
+    [Before_Only       ] N_Total                 : sum of 7 regions =    25  vs  this group's own total =    25   [OK]
+    [Before_Only       ] N_Has_Detailed_Record   : sum of 7 regions =    15  vs  this group's own total =    15   [OK]
+    [Both_Pre_And_Post ] N_Total                 : sum of 7 regions =   258  vs  this group's own total =   258   [OK]
+    [Both_Pre_And_Post ] N_Has_Detailed_Record   : sum of 7 regions =    66  vs  this group's own total =    66   [OK]
+    [After_Only        ] N_Total                 : sum of 7 regions =   116  vs  this group's own total =   116   [OK]
+    [After_Only        ] N_Has_Detailed_Record   : sum of 7 regions =    44  vs  this group's own total =    44   [OK]
+    [No_Steroid        ] N_Total                 : sum of 7 regions =   179  vs  this group's own total =   179   [OK]
+    [No_Steroid        ] N_Has_Detailed_Record   : sum of 7 regions =     1  vs  this group's own total =     1   [OK]
+    [Any_After         ] N_Total                 : sum of 7 regions =   374  vs  this group's own total =   374   [OK]
+    [Any_After         ] N_Has_Detailed_Record   : sum of 7 regions =   110  vs  this group's own total =   110   [OK]
+
+  ✓ All sum checks passed — every chart's 7 cohort-region bars add up exactly to that timing group's own total.
+
+  Overall reference numbers (all steroid_group categories combined):
+Overlap_Category  N_Total  N_Has_Any  N_Has_Name  N_Has_Dosage  N_Has_Duration  N_Has_Detailed_Record
+  Pneumonia only      125         15          15            15              15                     15
+       ARDS only       47         14          14            14              14                     14
+     Sepsis only       72         25          25            25              25                     25
+  Pneumonia+ARDS       79         19          19            19              19                     19
+Pneumonia+Sepsis       81         14          14            14              14                     14
+     ARDS+Sepsis       22         10          10            10              10                     10
+       All three      152         29          29            29              29                     29
+    All Patients      578        126         126           126             126                    126
+
+  SUM CHECK (OVERALL chart):
+    N_Total                 : sum of 7 regions =   578  vs  All Patients =   578   [OK]
+    N_Has_Detailed_Record   : sum of 7 regions =   126  vs  All Patients =   126   [OK]
+  ✓ Overall chart sum check passed.
+
+  Saved: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/steroid_coverage_condensed_by_overlap_group.csv
+  Saved: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/steroid_coverage_condensed_by_overlap_overall.csv
+
+======================================================================
+  STEP 5 — Build charts
+======================================================================
+  Saved figure: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/figures/coverage_condensed_Before_Only.png
+  Saved figure: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/figures/coverage_condensed_Both_Pre_And_Post.png
+  Saved figure: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/figures/coverage_condensed_After_Only.png
+  Saved figure: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/figures/coverage_condensed_No_Steroid.png
+  Saved figure: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/figures/coverage_condensed_Any_After.png
+  Saved figure: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/figures/coverage_condensed_OVERALL.png
+
+======================================================================
+  STEP 5b — Build simple steroid_group count chart
+======================================================================
+
+  Saved figure: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/figures/patient_count_by_steroid_group_condensed.png
+  Counts plotted: {'Before_Only': 25, 'Both_Pre_And_Post': 258, 'After_Only': 116, 'No_Steroid': 179, 'Any_After': 374}
+
+======================================================================
+  FINAL SUMMARY
+======================================================================
+
+  Built 7 figures in: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/figures
+    - One per steroid_group category: ['Before_Only', 'Both_Pre_And_Post', 'After_Only', 'No_Steroid', 'Any_After']
+    - One overall reference chart (coverage_condensed_OVERALL.png)
+    - One simple patient-count-by-steroid_group chart
+      (patient_count_by_steroid_group_condensed.png)
+
+  Each coverage chart's x-axis = 7 mutually exclusive disease-cohort
+  overlap groups, PLUS an 8th "All Patients" reference bar showing the
+  full eligible cohort total on every chart:
+    ['Pneumonia only', 'ARDS only', 'Sepsis only', 'Pneumonia+ARDS', 'Pneumonia+Sepsis', 'ARDS+Sepsis', 'All three', 'All Patients']
+
+  Each chart shows only 2 bars per region: Total N, and Has Detailed
+  Steroid Record (collapsed from the original Has Any/Name/Dosage/Duration
+  — see Step 3 output above to confirm those 4 still agreed on this run).
+
+  Underlying numbers saved to:
+    /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/steroid_coverage_condensed_by_overlap_group.csv
+    /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/steroid_coverage_condensed_by_overlap_overall.csv
+  (These CSVs still contain the original N_Has_Any / N_Has_Name /
+  N_Has_Dosage / N_Has_Duration columns individually, even though the
+  chart only plots the collapsed N_Has_Detailed_Record column.)
+
+  REMINDER — what "Has Detailed Steroid Record" means:
+    It means the patient has a record in EITHER the Master Steroids File OR
+    the Hamam file (the only 2 of 5 total sources that capture drug name/
+    dose/date). steroid_group, by contrast, reflects ALL 5 sources. A
+    patient can be a confirmed steroid_group recipient with NO detailed
+    record — that gap is exactly what these charts are designed to show.
+
+  Report: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_use_after_study_start/Outputs/drug_granularity_outputs/steroid_coverage_condensed_report_20260625_210137.txt
+

@@ -1,0 +1,164 @@
+Report generated : 2026-06-11 14:30:11
+Script           : update_mortality_with_new_dod.py
+
+
+=================================================================
+0. EXPLORE NEW DOD FILE
+=================================================================
+
+  Shape     : 27 rows × 13 columns
+
+  All columns:
+    [0] 'SubjectID'  dtype=int64  non-null=27  sample=[3673, 4862, 5322, 5410, 4503]
+    [1] 'MRN'  dtype=int64  non-null=27  sample=[785533265, 785466222, 784859811, 922186219, 841342768]
+    [2] 'Outcome'  dtype=object  non-null=27  sample=['ICU mortality', '30-day mortality', '60-day mortality', '90-day mortality', '180-day mortality']
+    [3] 'Stored_value'  dtype=int64  non-null=27  sample=[0, 1]
+    [4] 'Recomputed_value'  dtype=int64  non-null=27  sample=[1, 0]
+    [5] 'DOD'  dtype=object  non-null=27  sample=['3/6/2016', '1/10/2020', '11/25/2020', '8/5/2021', '7/21/2018']
+    [6] 'ICUAdmissionDate'  dtype=object  non-null=27  sample=['2/13/2016', '1/3/2020', '10/12/2020', '8/1/2021', '7/2/2018']
+    [7] 'ICUDischargeDate'  dtype=object  non-null=27  sample=['3/6/2016', '1/10/2020', '11/25/2020', '8/5/2021', '7/10/2018']
+    [8] 'days_icu_to_death'  dtype=float64  non-null=11  sample=[22.0, 7.0, 44.0, 4.0, 19.0]
+    [9] 'steroid_group'  dtype=object  non-null=27  sample=['After_Only', 'Both_Pre_And_Post', 'No_Steroid']
+    [10] 'enroll_year'  dtype=int64  non-null=27  sample=[2016, 2020, 2021, 2018, 2023]
+    [11] '  dead  0 or alive 1'  dtype=int64  non-null=27  sample=[0, 1]
+    [12] 'death date'  dtype=object  non-null=27  sample=['3/6/2016', '1/10/2020', '11/25/2020', '8/5/2021', '7/21/2018']
+
+  Last two columns (likely the ones you want):
+    '  dead  0 or alive 1': [0, 1]
+    'death date': ['3/6/2016', '1/10/2020', '11/25/2020', '8/5/2021', '7/21/2018', '5/14/2021', '11/7/2023', 'no DOD', '4/17/2021', '11/24/2018']
+
+  First 10 rows:
+   SubjectID        MRN           Outcome  Stored_value  Recomputed_value         DOD ICUAdmissionDate ICUDischargeDate  days_icu_to_death      steroid_group  enroll_year    dead  0 or alive 1  death date
+0       3673  785533265     ICU mortality             0                 1    3/6/2016        2/13/2016         3/6/2016               22.0         After_Only         2016                     0    3/6/2016
+1       4862  785466222     ICU mortality             0                 1   1/10/2020         1/3/2020        1/10/2020                7.0  Both_Pre_And_Post         2020                     0   1/10/2020
+2       5322  784859811     ICU mortality             0                 1  11/25/2020       10/12/2020       11/25/2020               44.0  Both_Pre_And_Post         2020                     0  11/25/2020
+3       5410  922186219     ICU mortality             0                 1    8/5/2021         8/1/2021         8/5/2021                4.0  Both_Pre_And_Post         2021                     0    8/5/2021
+4       4503  841342768  30-day mortality             0                 1   7/21/2018         7/2/2018        7/10/2018               19.0         After_Only         2018                     0   7/21/2018
+5       4503  841342768  60-day mortality             0                 1   7/21/2018         7/2/2018        7/10/2018               19.0         After_Only         2018                     0   7/21/2018
+6       5382  784674417  60-day mortality             1                 0      no DOD         4/7/2021        4/18/2021                NaN         No_Steroid         2021                     0   5/14/2021
+7       5564  982075541  60-day mortality             1                 0      no DOD        9/27/2023        10/7/2023                NaN         No_Steroid         2023                     0   11/7/2023
+8       5570  840289967  60-day mortality             0                 1   11/7/2023        9/14/2023        9/24/2023               54.0         After_Only         2023                     1      no DOD
+9       4503  841342768  90-day mortality             0                 1   7/21/2018         7/2/2018        7/10/2018               19.0         After_Only         2018                     0   7/21/2018
+
+=================================================================
+1. IDENTIFY KEY COLUMNS
+=================================================================
+
+  Detected SubjectID column : 'SubjectID'
+  Detected DOD column       : 'death date'
+
+  Unique patients in correction file : 17
+  With corrected DOD date            : 15
+  Confirmed alive (no DOD / NaT)     : 2
+  Corrected DOD date range           : 2016-03-06 00:00:00 → 2024-03-30 00:00:00
+
+  Per-patient corrected DOD:
+ SubjectID corrected_DOD
+      3673    2016-03-06
+      4489    2018-11-24
+      4503    2018-07-21
+      4514    2019-01-09
+      4604    2019-04-17
+      4830           NaT
+      4862    2020-01-10
+      4931    2020-07-12
+      5092    2020-09-29
+      5322    2020-11-25
+      5374    2021-04-17
+      5382    2021-05-14
+      5398    2021-10-18
+      5410    2021-08-05
+      5564    2023-11-07
+      5570           NaT
+      5580    2024-03-30
+
+=================================================================
+2. LOAD TREPAR — ELIGIBLE COHORT ONLY + MERGE NEW DOD
+=================================================================
+
+  Eligible cohort patients : 578
+  Patients with old DOD    : 241
+  Patients without DOD     : 337  (alive or unknown)
+
+  Patients in correction file: 17
+  DOD comparison (for those patients):
+    Same DOD (already correct)  : 5
+    DOD corrected to new date   : 0
+    DOD added (was missing)     : 10
+    Patient alive (DOD removed) : 1
+  Patients not in file (DOD unchanged): 561
+
+  Detail — corrected patients:
+ SubjectID ICUAdmissionDate        DOD corrected_DOD
+      3673       2016-02-13 2016-03-06    2016-03-06
+      4489       2018-06-14        NaT    2018-11-24
+      4503       2018-07-02 2018-07-21    2018-07-21
+      4514       2018-07-25        NaT    2019-01-09
+      4604       2018-11-29        NaT    2019-04-17
+      4830       2019-09-05        NaT           NaT
+      4862       2020-01-03 2020-01-10    2020-01-10
+      4931       2020-02-18        NaT    2020-07-12
+      5092       2020-04-05        NaT    2020-09-29
+      5322       2020-10-12 2020-11-25    2020-11-25
+      5374       2021-02-15        NaT    2021-04-17
+      5382       2021-04-07        NaT    2021-05-14
+      5398       2021-06-03        NaT    2021-10-18
+      5410       2021-08-01 2021-08-05    2021-08-05
+      5564       2023-09-27        NaT    2023-11-07
+      5570       2023-09-14 2023-11-07           NaT
+      5580       2023-10-26        NaT    2024-03-30
+
+=================================================================
+3. CREATE UPDATED DOD
+=================================================================
+
+  DOD_updated source breakdown:
+    Corrected from new file  : 17
+    Kept from original Trepar: 561
+    Total with DOD           : 250
+    Total without DOD (alive): 328
+
+=================================================================
+4. RECOMPUTE MORTALITY (using updated DOD)
+=================================================================
+
+=================================================================
+5. COMPARE NEW vs STORED MORTALITY
+=================================================================
+
+  Measure           New   Stored        Agree   Disagree   Agree%
+  ──────────── ──────── ──────── ──────────── ────────── ────────
+  ICU               162      158      574/578           4    99.3%
+  30                169      168      577/578           1    99.8%
+  60                201      200      577/578           1    99.8%
+  90                207      206      577/578           1    99.8%
+  180               222      222      576/578           2    99.7%
+
+=================================================================
+6. RECOMPUTE SURVIVAL TIMES (using updated DOD)
+=================================================================
+
+  Measure                Stored med    New med   Mean |diff|    Exact  >5d diff
+  ──────────────────── ──────────── ────────── ───────────── ──────── ─────────
+  60-day survival              61.0       60.0          0.74      193         1
+  90-day survival              91.0       90.0          0.78      199         1
+  Overall survival             26.0       17.0          0.03      242         0
+
+=================================================================
+7. SAVE OUTPUTS
+=================================================================
+
+  ✅ Updated DOD + mortality : /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_Use_After_Study_Start/Outputs/trepar_updated_dod_mortality.csv
+  ✅ Discrepancies CSV      : /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_Use_After_Study_Start/Outputs/new_dod_discrepancies.csv
+     11 records, 6 unique patients
+
+  Issues by type:
+    ICU-day mortality mismatch (new DOD): 4 records — SubjectIDs: [np.int64(3673), np.int64(4862), np.int64(5322), np.int64(5410)]
+    180-day mortality mismatch (new DOD): 2 records — SubjectIDs: [np.int64(4503), np.int64(4830)]
+    30-day mortality mismatch (new DOD): 1 records — SubjectIDs: [np.int64(4503)]
+    60-day mortality mismatch (new DOD): 1 records — SubjectIDs: [np.int64(4503)]
+    90-day mortality mismatch (new DOD): 1 records — SubjectIDs: [np.int64(4503)]
+    60-day survival mismatch (new DOD): 1 records — SubjectIDs: [np.int64(4503)]
+    90-day survival mismatch (new DOD): 1 records — SubjectIDs: [np.int64(4503)]
+
+  ✅ Report : /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_Use_After_Study_Start/Outputs/new_dod_mortality_report_20260611_143011.txt

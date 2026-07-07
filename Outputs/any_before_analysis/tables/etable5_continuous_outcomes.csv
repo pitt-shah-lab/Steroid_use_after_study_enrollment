@@ -1,0 +1,10 @@
+Cohort,Outcome,test_used,n_exposed,n_comparator,median_exposed,q1_exposed,q3_exposed,median_comparator,q1_comparator,q3_comparator,mean_exposed,mean_comparator,p_value,exposed_normal,comparator_normal,exposed_shapiro_p,comparator_shapiro_p
+Pneumonia,VFD (days),mann-whitney-u,189,116,9.0,0.0,21.0,18.5,0.0,24.0,10.704,14.466,0.000752,False,False,0.0,0.0
+Pneumonia,ICU LOS (days),mann-whitney-u,236,123,12.0,7.0,24.25,10.0,5.5,17.5,18.975,14.886,0.021365,False,False,0.0,0.0
+Pneumonia,Vent duration (days),mann-whitney-u,189,116,10.0,5.0,19.0,6.5,4.0,14.0,15.582,11.767,0.001519,False,False,0.0,0.0
+ARDS,VFD (days),mann-whitney-u,148,79,5.0,0.0,19.0,16.0,0.0,23.5,9.074,13.608,0.000857,False,False,0.0,0.0
+ARDS,ICU LOS (days),mann-whitney-u,157,79,15.0,8.0,28.0,14.0,7.0,21.0,22.369,17.203,0.134607,False,False,0.0,0.0
+ARDS,Vent duration (days),mann-whitney-u,148,79,12.0,6.0,20.0,9.0,4.0,16.5,17.149,13.19,0.043742,False,False,0.0,0.0
+Sepsis+Vasopressor,VFD (days),mann-whitney-u,145,93,9.0,0.0,20.0,19.0,0.0,24.0,10.503,13.667,0.010669,False,False,0.0,0.0
+Sepsis+Vasopressor,ICU LOS (days),mann-whitney-u,153,97,13.0,8.0,25.0,10.0,6.0,17.0,19.732,13.928,0.005112,False,False,0.0,0.0
+Sepsis+Vasopressor,Vent duration (days),mann-whitney-u,145,93,10.0,6.0,19.0,7.0,4.0,14.0,16.021,11.505,0.003862,False,False,0.0,0.0

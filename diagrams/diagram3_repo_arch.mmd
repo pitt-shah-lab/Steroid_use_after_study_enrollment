@@ -1,0 +1,71 @@
+flowchart TD
+
+    %% ── CONFIGURATION ────────────────────────────────────────────────────────
+    CONFIG["config.py\nSingle source of truth for all paths\nand canonical column names\nEdit only PROJECT_ROOT when changing machines\nAll scripts import from here"]
+
+    %% ── STEP 1: BUILD MASTER DATASET ────────────────────────────────────────
+    CONFIG --> BUILD["0_build_master_table.py\nRun FIRST — always\nApplies corrected DOD\nRecomputes all mortality flags\nMerges steroid classification\nApplies SubjectID 5382 override\nOutputs analysis_ready_dataset.csv\n578 patients, 331 columns"]
+
+    %% ── STEP 2: DRUG EXTRACTION ─────────────────────────────────────────────
+    BUILD --> DRUG["15_make_dosage_duration_list.py\nLoads 3 drug-detail sources\nMaster Steroids File: 164 patients\nHamam HA Review: 30 patients\nCharge Data: filtered by DRUG_CLASS_MAP\nOutputs steroid_events_merged_long.csv\nOutputs steroid_patient_rollup.csv"]
+
+    MASTER_F["Master Steroids File\n1488 dose events\n164 patients\nCurated steroid-only"] --> DRUG
+    HAMAM_F["Hamam HA Review\n30 patients\nManually verified\nHighest authority"] --> DRUG
+    CHARGE_F["Charge Data\n158912 rows all medications\nFiltered to steroid rows\nby DRUG_CLASS_MAP"] --> DRUG
+
+    %% ── STEP 3: AUDIT ────────────────────────────────────────────────────────
+    BUILD --> AUDIT["full_pipeline_audit.py\nVerifies all patient counts\n25 checks — all must pass\nReconfigurable via DATA_SOURCES\nand ANALYSIS_ARMS at top of file\nOutputs full_pipeline_audit_TIMESTAMP.txt"]
+
+    DRUG --> AUDIT
+
+    AUDIT --> AUDIT_OK{"All 25\nchecks pass?"}
+    AUDIT_OK -- No --> FIX["Fix data issues\nRe-run from affected step"]
+    AUDIT_OK -- Yes --> PREPROC
+
+    %% ── STEP 4: QC ───────────────────────────────────────────────────────────
+    PREPROC["2_preprocessing_spread.py\nDistribution checks\nShapiro-Wilk normality\nMissingness by steroid group\nMortality descriptives\nQC only — does not change data\nOptional but recommended"]
+
+    PREPROC --> LOADER
+
+    %% ── DATA LOADER ─────────────────────────────────────────────────────────
+    BUILD --> LOADER["data_loader.py\nSingle source of truth for exposure logic\nload_analysis_data(exposure_definition=)\nReturns one clean dataframe\n0=No Steroid 1=Exposed NaN=excluded\nNever run directly — imported by run scripts\nManual overrides applied and logged here"]
+
+    %% ── STATS UTILS ─────────────────────────────────────────────────────────
+    LOADER --> STATS
+
+    STATS["stats_utils/ package\nchi_square.py — chi-square and Fishers exact\nttest_mwu.py — normality check then t-test or MWU\nregression.py — logistic regression with EPV check\ncox_ph.py — Cox PH with EPV and Schoenfeld test\nkm_curves.py — Kaplan-Meier and log-rank\nboxplots_iqr.py — boxplots with median IQR labels\ntable1_builder.py — patient characteristics rows\nforest_plot.py — OR and HR forest plots\npublication_tables.py — Word document builders\nAll modules are imported only — never run directly"]
+
+    %% ── TWO ANALYSIS ARMS ───────────────────────────────────────────────────
+    STATS --> RUN_AFTER["run_after_analysis.py\nAny Steroid After Enrollment vs No Steroid\nN=553 analyzable, 25 excluded\nWrite-as-you-go: every result to CSV immediately\nOutputs to any_after_analysis/"]
+
+    STATS --> RUN_BEFORE["run_before_other_analysis.py\nAny Steroid Before Enrollment vs No Steroid\nN=462 analyzable, 116 excluded\nWrite-as-you-go: every result to CSV immediately\nOutputs to any_before_analysis/"]
+
+    %% ── OUTPUTS ─────────────────────────────────────────────────────────────
+    RUN_AFTER --> OUT_A["any_after_analysis/\ntables/etable2_characteristics.csv + docx\ntables/etable3_logistic_results.csv + docx\ntables/etable4_cox_results.csv + docx\ntables/etable5_continuous_outcomes.csv + docx\ntables/etable6_chi_square.csv + docx\nfigures/box_*.png\nfigures/km_*.png\nfigures/forest_logistic_or.png\nfigures/forest_cox_hr.png\nany_after_analysis_report_TIMESTAMP.txt"]
+
+    RUN_BEFORE --> OUT_B["any_before_analysis/\ntables/etable2_characteristics.csv + docx\ntables/etable3_logistic_results.csv + docx\ntables/etable4_cox_results.csv + docx\ntables/etable5_continuous_outcomes.csv + docx\ntables/etable6_chi_square.csv + docx\nfigures/box_*.png\nfigures/km_*.png\nfigures/forest_logistic_or.png\nfigures/forest_cox_hr.png\nany_before_analysis_report_TIMESTAMP.txt"]
+
+    %% ── OPTIONAL STANDALONE BUILDER ─────────────────────────────────────────
+    OUT_A --> PUB["build_publication_tables.py\nOptional — reads existing CSVs\nRegenerates all Word tables\nwithout re-running statistics\nUseful for formatting changes"]
+    OUT_B --> PUB
+
+    %% ── STYLING ──────────────────────────────────────────────────────────────
+    classDef config   fill:#e8eaf6,stroke:#3f51b5,color:#1a237e
+    classDef core     fill:#fce4ec,stroke:#e91e63,color:#880e4f
+    classDef data     fill:#fff9c4,stroke:#f9a825,color:#e65100
+    classDef audit    fill:#e8f5e9,stroke:#4caf50,color:#1b5e20
+    classDef stats    fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+    classDef run      fill:#d1fae5,stroke:#10b981,color:#064e3b
+    classDef output   fill:#fef9c3,stroke:#d97706,color:#78350f
+    classDef decision fill:#f3f4f6,stroke:#6b7280,color:#111
+    classDef warning  fill:#fce4e4,stroke:#c00,color:#7a0000
+
+    class CONFIG config
+    class BUILD,LOADER core
+    class DRUG,MASTER_F,HAMAM_F,CHARGE_F data
+    class AUDIT,PREPROC audit
+    class STATS stats
+    class RUN_AFTER,RUN_BEFORE run
+    class OUT_A,OUT_B,PUB output
+    class AUDIT_OK decision
+    class FIX warning

@@ -1,0 +1,304 @@
+full_pipeline_audit.py
+Run time  : 2026-06-25 21:00:48
+Report    : /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_Use_After_Study_Start/Outputs/full_pipeline_audit_20260625_210048.txt
+
+========================================================================
+  BLOCK 1 — Raw TREPAR file
+========================================================================
+
+  File             : TreparSampleID_5.9.25.csv
+  Total rows       : 1,729
+  Unique patients  : 896
+  Columns          : 305
+
+  StudyDay distribution:
+StudyDay
+1     919
+5     308
+3     165
+10    142
+7     110
+11     48
+14     37
+
+  Unique patients with StudyDay == 1 : 896
+
+  NOTE: Pipeline takes one row per patient at StudyDay==1 (enrollment).
+        Falls back to first available row if StudyDay==1 is missing.
+        This is why rows (1,729) >> unique patients (896).
+  CHECK  All patients have a StudyDay==1 row: 896  [OK]  (if FAIL, some patients used fallback row — expected and acceptable)
+
+========================================================================
+  BLOCK 2 — Data sources: patient counts and drug-detail audit
+========================================================================
+
+  ── Charge Data (Priority 5) ─────────────────────────────
+  Hospital billing extract — ALL medications. Steroid rows filtered using DRUG_CLASS_MAP and merged into rollup by 15_make_dosage_duration_list.py. Covers 459 patients — largest drug-detail source. NOTE: ALIR and Presample GC are NOT drug-detail sources and are not loaded here. They are used for yes/no classification only in 0_build_master_table.py.
+  Has drug detail (name/dose/duration) : YES
+  Extracted into steroid rollup        : YES
+  Total rows       : 158,912
+  Usable rows      : 158,912  (after ID parsing)
+  Unique patients  : 728
+  Columns          : ['subject_id', 'datetime', 'date_only', 'medication_name', 'dose', 'dose_value', 'dose_unit', 'dose_mg', 'dose_g', 'qty', 'total_dose_mg', 'med_type', 'description']
+  Rows with drug name (medication_name) : 158,912
+  Top 10 drug names:
+    CHLORHEXIDINE GLUC .12% 15ML                        8,641
+    MECHANICAL VENTILATION SUB                          7,627
+    ROOM CHG ICU MICU                                   6,515
+    DRUG AERO SUBSEQUENT                                5,764
+    HEPARIN SODIUM 5000 UNITS                           4,538
+    MELATONIN LET                                       4,184
+    ENOXAPARIN                                          3,843
+    LANTUS GLARGINE 1UNIT                               3,388
+    FENTANYL CIT                                        3,011
+    ASPIRIN PEDIATRIC                                   2,959
+  Rows with dose (dose_mg)     : 93,926
+  Patients with dose              : 728
+
+  ── Presample GC (Priority 2) ─────────────────────────────
+  Pre-sample glucocorticoid confirmation. YES/NO only — no name, dose, or duration.
+  Has drug detail (name/dose/duration) : NO
+  Extracted into steroid rollup        : NO
+  Patient count: see Block 3 (flag column in analysis_ready_dataset.csv)
+
+  ── Manual Records (Priority 2) ─────────────────────────────
+  Manual chart abstraction. YES/NO only — no name, dose, or duration.
+  Has drug detail (name/dose/duration) : NO
+  Extracted into steroid rollup        : NO
+  Patient count: see Block 3 (flag column in analysis_ready_dataset.csv)
+
+  ── ALIR Dataset (Priority 3) ─────────────────────────────
+  COVID ALIR steroid fields. YES/NO for COVID patients only — no drug detail.
+  Has drug detail (name/dose/duration) : NO
+  Extracted into steroid rollup        : NO
+  Patient count: see Block 3 (flag column in analysis_ready_dataset.csv)
+
+  ── Master Steroids File (Priority 4) ─────────────────────────────
+  Curated steroid-only file. Every row is a steroid dose event with name, dose, and date.
+  Has drug detail (name/dose/duration) : YES
+  Extracted into steroid rollup        : YES
+  Total rows       : 1,488
+  Usable rows      : 1,488  (after ID parsing)
+  Unique patients  : 164
+  Columns          : ['StudyID', 'Time and Date', 'Type of Steroid', 'Dose']
+  Rows with drug name (Type of Steroid) : 1,488
+  Top 10 drug names:
+    Hydrocortisone                                        784
+    Methylprednisolone                                    331
+    Prednisone                                            184
+    Dexamethasone                                         173
+    Fludrocortisone                                         7
+    Solumedrol                                              6
+    Prednisolone                                            3
+  Rows with dose (Dose)     : 1,488
+  Patients with dose              : 164
+
+  ── Hamam HA Review (Priority 1) ─────────────────────────────
+  Manual HA chart review. Highest authority — overrides all other sources. Has name, dose, and date.
+  Has drug detail (name/dose/duration) : YES
+  Extracted into steroid rollup        : YES
+  Total rows       : 215
+  Usable rows      : 215  (after ID parsing)
+  Unique patients  : 30
+  Columns          : ['SubjectID', 'Sample1Date', 'Steroids_YN', 'Steroids_by_name', 'date and time ', 'Dose', 'Unnamed: 6', 'Unnamed: 7', 'Unnamed: 8', 'Unnamed: 9', 'Unnamed: 10']
+  Rows with drug name (Steroids_by_name) : 196
+  Top 10 drug names:
+    Prednisone                                            120
+    Hydrocortisone                                         49
+    Dexamethasone                                          12
+    Methylprednisone                                       11
+    Prednisone                                              4
+  Rows with dose (Dose)     : 196
+  Patients with dose              : 11
+
+  ── DRUG-DETAIL SOURCE OF TRUTH SUMMARY ────────────────────────────
+  Source                  Priority  Has Detail   In Rollup   N Patients
+  ────────────────────── ───────── ─────────── ─────────── ────────────
+  Charge Data                    5         YES         YES          728
+  Presample GC                   2          NO         N/A     see Blk3
+  Manual Records                 2          NO         N/A     see Blk3
+  ALIR Dataset                   3          NO         N/A     see Blk3
+  Master Steroids File           4         YES         YES          164
+  Hamam HA Review                1         YES         YES           30
+
+  Sources WITH drug detail          : ['Charge Data', 'Master Steroids File', 'Hamam HA Review']
+  Sources extracted into rollup     : ['Charge Data', 'Master Steroids File', 'Hamam HA Review']
+  Sources with detail NOT in rollup : []
+
+========================================================================
+  BLOCK 3 — analysis_ready_dataset.csv
+========================================================================
+
+  Total patients   : 578
+  Columns          : 331
+
+  Source flag counts (embedded sources — patients confirmed from each):
+  Charge Data            (source_charge     ) : 459 patients
+  Presample GC           (source_presample  ) : 135 patients
+  Manual Records         (source_manual     ) : 138 patients
+  ALIR Dataset           (source_alir       ) : 157 patients
+  Hamam HA Review        (source_ha         ) : 30 patients
+
+  Patients by number of confirming sources:
+    1      source(s) : 264 patients
+    2      source(s) : 287 patients
+    3      source(s) : 27 patients
+
+  Steroid group distribution (must sum to 578):
+  Before_Only               :    25  (4.3%)
+  Both_Pre_And_Post         :   258  (44.6%)
+  After_Only                :   116  (20.1%)
+  No_Steroid                :   179  (31.0%)
+  CHECK  Steroid groups sum to total: 578  [OK]
+
+  Mutually exclusive cohort overlap groups (must sum to 578):
+  All three                           : 152
+  Pneumonia only                      : 125
+  Pneumonia + Sepsis                  : 81
+  Pneumonia + ARDS                    : 79
+  Sepsis only                         : 72
+  ARDS only                           : 47
+  ARDS + Sepsis                       : 22
+  CHECK  Cohort overlap groups sum to total: 578  [OK]
+
+  Non-exclusive cohort sizes (do not sum to 578 — patients overlap):
+  Pneumonia                 : 437
+  ARDS                      : 300
+  Sepsis+Vasopressor        : 327
+
+  Manual overrides: 1
+  SubjectID 5382: automated classification -> No_Steroid
+    Reason: Manual chart review confirmed No_Steroid. Automated 5-source classification was incorrect.
+  CHECK  Override patient 5382 present in dataset  [OK]
+  CHECK  Override patient 5382 steroid_group is No_Steroid: No_Steroid  [OK]
+
+========================================================================
+  BLOCK 4 — Drug-level data coverage (steroid_patient_rollup.csv)
+========================================================================
+
+  steroid_patient_rollup.csv rows : 194
+  Has any steroid event           : 175
+  Has medication name             : 175
+  Has duration                    : 175
+  CHECK  Name count == event count: 175  [OK]  (all-or-nothing record structure — a record only exists with all three fields)
+  CHECK  Duration count == event count: 175  [OK]  (all-or-nothing record structure)
+
+  KEY FINDING: name / dose / duration are perfectly correlated.
+  Zero partial records exist. A row is only created when all three
+  fields are present in the source file (Master Steroids or Hamam).
+
+  Of 578 eligible patients:
+  With drug-level data (rollup)    :  126  (21.8%)
+  Without drug-level data (rollup) :  452  (78.2%)
+  CHECK  with + without = total: 578  [OK]
+
+  IMPORTANT: 'Without drug-level data' does NOT mean no steroid.
+  Steroid status (yes/no/timing) was determined from all 5 sources.
+  Drug detail (name/dose/duration) only exists in the rollup for
+  patients found in Master Steroids File or Hamam HA Review.
+
+  Drug-detail coverage BY STEROID GROUP:
+  Group                      N group  With detail   Without   % covered
+  ───────────────────────── ──────── ──────────── ───────── ───────────
+  Before_Only                     25           15        10       60.0%
+  CHECK  Before_Only: detail+no_detail=25: 25  [OK]
+  Both_Pre_And_Post              258           66       192       25.6%
+  CHECK  Both_Pre_And_Post: detail+no_detail=258: 258  [OK]
+  After_Only                     116           44        72       37.9%
+  CHECK  After_Only: detail+no_detail=116: 116  [OK]
+  No_Steroid                     179            1       178        0.6%
+  CHECK  No_Steroid: detail+no_detail=179: 179  [OK]
+
+  Drug-detail coverage BY DISEASE COHORT:
+  Cohort                     N cohort  With detail   Without   % covered
+  ───────────────────────── ───────── ──────────── ───────── ───────────
+  Pneumonia                       437           77       360       17.6%
+  ARDS                            300           72       228       24.0%
+  Sepsis+Vasopressor              327           78       249       23.9%
+
+========================================================================
+  BLOCK 5 — Analysis arms
+========================================================================
+
+  ── any_after: Any Steroid After Study Enrollment ─────────────────────────
+  Exposed    : After_Only(116) + Both_Pre_And_Post(258) = 374
+  Comparator : No_Steroid(179) = 179
+  Excluded   : Before_Only(25) = 25
+  Reason     : Steroid only before enrollment — not valid for any_after comparison
+  Analysis N : 553  (excluded are kept in df with exposure=NaN)
+  Run script : run_after_analysis.py
+  CHECK  any_after: exposed + comparator + excluded = total: 578  [OK]
+
+  any_after cohort sizes:
+  Cohort                      Total   Exposed   Comparator
+  ───────────────────────── ─────── ───────── ────────────
+  Pneumonia                     420       297          123
+  CHECK  any_after Pneumonia: 297+123=420: 420  [OK]
+  ARDS                          285       206           79
+  CHECK  any_after ARDS: 206+79=285: 285  [OK]
+  Sepsis+Vasopressor            317       220           97
+  CHECK  any_after Sepsis+Vasopressor: 220+97=317: 317  [OK]
+
+  ── any_before: Any Steroid Before Study Enrollment ─────────────────────────
+  Exposed    : Before_Only(25) + Both_Pre_And_Post(258) = 283
+  Comparator : No_Steroid(179) = 179
+  Excluded   : After_Only(116) = 116
+  Reason     : Steroid only after enrollment — not valid for any_before comparison
+  Analysis N : 462  (excluded are kept in df with exposure=NaN)
+  Run script : run_before_other_analysis.py
+  CHECK  any_before: exposed + comparator + excluded = total: 578  [OK]
+
+  any_before cohort sizes:
+  Cohort                      Total   Exposed   Comparator
+  ───────────────────────── ─────── ───────── ────────────
+  Pneumonia                     359       236          123
+  CHECK  any_before Pneumonia: 236+123=359: 359  [OK]
+  ARDS                          236       157           79
+  CHECK  any_before ARDS: 157+79=236: 236  [OK]
+  Sepsis+Vasopressor            250       153           97
+  CHECK  any_before Sepsis+Vasopressor: 153+97=250: 250  [OK]
+
+========================================================================
+  BLOCK 6 — Full math verification
+========================================================================
+
+  TREPAR to analysis_ready_dataset.csv:
+    TREPAR unique patients           : 896
+    After disease cohort filter      : 578
+    Not in any cohort (excluded)     : 318
+  CHECK  TREPAR - not_in_cohort = analysis_ready total: 578  [OK]
+
+  Steroid group math:
+    Before_Only(25) + Both_Pre_And_Post(258) + After_Only(116) + No_Steroid(179) = 578
+  CHECK  Four groups sum to total: 578  [OK]
+
+  any_after: 374 + 179 + 25 = 578
+  CHECK  any_after sums to total: 578  [OK]
+
+  any_before: 283 + 179 + 116 = 578
+  CHECK  any_before sums to total: 578  [OK]
+
+  Drug-detail coverage summary:
+    Master Steroids File unique patients : 164
+    Hamam HA Review unique patients      : 30
+    Total in rollup                      : 194
+    With usable drug detail              : 175
+    Without drug detail in rollup        : 403
+    Coverage rate (current)              : 30.3%
+    NOTE: charge data has name+dose but steroid rows not yet extracted.
+    Coverage is understated until charge extraction is completed.
+  CHECK  with_detail + without = total: 578  [OK]
+
+========================================================================
+  FINAL SUMMARY
+========================================================================
+
+  ALL 25 CHECKS PASSED
+
+  Report saved to: /Users/jaspreetsingh/Library/CloudStorage/OneDrive-UniversityofPittsburgh/ALIR_All_Analysis/Steroid_Use_After_Study_Start/Outputs/full_pipeline_audit_20260625_210048.txt
+
+  HOW TO RECONFIGURE:
+    New data source  -> edit DATA_SOURCES at the top of this script
+    New analysis arm -> edit ANALYSIS_ARMS at the top of this script
+    New override     -> edit MANUAL_OVERRIDES at the top of this script
+    Then re-run:       python full_pipeline_audit.py

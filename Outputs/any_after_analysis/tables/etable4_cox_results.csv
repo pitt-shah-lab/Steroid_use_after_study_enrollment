@@ -1,0 +1,7 @@
+Cohort,Outcome,Model,HR,CI_lo,CI_hi,p_value,N,n_events,epv,epv_adequate,ph_assumption_held,ph_test_p
+Pneumonia,90 day survival (Cox),Unadjusted,1.1652,0.8075,1.6812,0.413818,420,146,,True,,
+Pneumonia,90 day survival (Cox),Adjusted,1.2221,0.8431,1.7714,0.289588,420,146,,True,,
+ARDS,90 day survival (Cox),Unadjusted,1.6759,1.0594,2.6513,0.02736,285,112,,True,,
+ARDS,90 day survival (Cox),Adjusted,1.5757,0.9949,2.4955,0.05261,285,112,,True,,
+Sepsis+Vasopressor,90 day survival (Cox),Unadjusted,1.2993,0.8876,1.902,0.178016,317,136,,True,,
+Sepsis+Vasopressor,90 day survival (Cox),Adjusted,1.3845,0.9425,2.0337,0.097247,317,136,,True,,
